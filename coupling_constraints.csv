@@ -1,0 +1,9 @@
+constraint_id,constraint_type,scope,rule,rationale
+C001,MIN_AVAILABILITY,QC_B1,min_operational >= cranes_required_by_berthed_vessel,A berthed vessel's contracted crane allocation must be met.
+C002,MIN_AVAILABILITY,QC_B2,min_operational >= cranes_required_by_berthed_vessel,A berthed vessel's contracted crane allocation must be met.
+C003,CAPABILITY_MATCH,OOG_PROJECT,assigned_crane.special_capability == HEAVY_LIFT_OOG,Out-of-gauge cargo can only be worked by QC07.
+C004,CAPABILITY_MATCH,REEFER,assigned_crane.special_capability == REEFER,Reefer calls require reefer-capable quay cranes at B4.
+C005,THROUGHPUT_COUPLING,AGV_POOL,agv_available >= 2 * quay_cranes_active,Each active quay crane needs ~2 AGVs to sustain cycle rate.
+C006,THROUGHPUT_COUPLING,AGV_REEFER,reefer_genset_agv_available >= 2 during REEFER vessel window,Reefer boxes need powered AGVs during transfer.
+C007,CREW_CAPACITY,ALL,concurrent_pm_jobs <= 2,Maintenance crew can staff at most two jobs at once.
+C008,NOTIFICATION_LEAD,ALL,scheduled_start >= now + 72h,Ground crew require 72h advance notice of planned downtime.

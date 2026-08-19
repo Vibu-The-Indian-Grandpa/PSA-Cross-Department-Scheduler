@@ -1,0 +1,7 @@
+request_id,raised_date,equipment_id,job_type,requested_by,engineer_est_duration_hrs,description
+REQ001,2026-08-17,QC05,ROUTINE_INSPECTION,ENG_TEAM_B2,6,"Quarterly inspection due. Standard checklist, no observed faults. Flexible on timing."
+REQ002,2026-08-17,QC02,DRIVE_MOTOR,ENG_TEAM_B1,10,Trolley drive motor showing elevated temperature on last three shifts. Not yet at alarm threshold but trending upward. Recommend service before next cycle.
+REQ003,2026-08-17,QC04,HOIST_GEARBOX,ENG_TEAM_B2,12,Scheduled gearbox service. Oil analysis from last month flagged particulate levels above baseline. Deferrable but not indefinitely.
+REQ004,2026-08-18,QC07,BRAKE_SYSTEM,ENG_TEAM_B3,10,"URGENT - secondary brake failed proof test during routine check this morning. Crane is operating on primary brake only. Safety non-conformance, cannot defer past 5 days under SOP."
+REQ005,2026-08-18,AGV06,REEFER_GENSET_SVC,ENG_TEAM_YARD,5,"Genset service due. Note AGV08 already down and overrunning, so reefer genset coverage is thin this week."
+REQ006,2026-08-19,QC09,REEFER_POWER_CHECK,ENG_TEAM_B4,10,"Reefer power distribution check due. Previous gearbox job on this unit overran significantly, duration estimate carries uncertainty."
