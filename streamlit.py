@@ -1,4 +1,3 @@
-# app.py
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -11,16 +10,31 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 genai.configure(api_key=API_KEY)
 
 # Configure Streamlit page
-st.set_page_config(page_title="Climate Helper Chatbot", layout="centered")
-st.title("🌱 Climate Helper Chatbot")
-st.subheader("Your AI assistant for climate, solar, and sustainability questions")
+st.set_page_config(page_title="Scheduling Conflict Manager", layout="centered")
+st.title("Scheduling Conflict Manager 🏗️⚓")
+st.subheader("AI Assistant for Crane Maintenance & Operational Rescheduling")
+
+# System instruction defining the LLM's operational behavior
+SYSTEM_INSTRUCTION = """
+You are an AI Assistant for a Container Terminal Port Operations Manager.
+Your job is to process incoming schedule change requests (e.g., equipment faults, maintenance requests, berth updates) and determine if rescheduling is required.
+
+Follow this decision workflow when responding:
+1. Identify Request Details: State the Crane ID, request type, and urgency tier (ROUTINE, URGENT, or SAFETY_CRITICAL).
+2. Evaluate Necessity: Determine if the request overlaps with active vessel operations at the assigned berth.
+3. Determine Best Action:
+   - If NO overlap: Approve and confirm the requested window.
+   - If overlap exists (ROUTINE/URGENT): Recommend an optimal rescheduling option (e.g., shift to off-peak gap post-vessel departure, or substitute with an idle crane).
+   - If SAFETY_CRITICAL: Override operational demand, order an immediate equipment shutdown, and state the SLA impact on affected vessels.
+4. Keep responses structured, professional, and clear with concise bullet points.
+"""
 
 # Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant", 
-            "content": "Hi! I'm your climate helper. Ask me anything about solar energy, sustainability, or climate science. How can I help you today?"
+            "content": "Hello! I am your Crane Scheduling Conflict Assistant. Submit a schedule change request or sensor fault alert, and I will evaluate whether a reschedule is required and provide the optimal resolution."
         }
     ]
 
@@ -31,19 +45,11 @@ def display_messages():
         with st.chat_message(author):
             st.write(msg["content"])
 
-def friendly_wrap(raw_text):
-    """Add a friendly tone to AI responses"""
-    return (
-        "Great question! 🌱\n\n"
-        f"{raw_text.strip()}\n\n"
-        "Would you like me to elaborate on any part of this, or do you have other climate questions?"
-    )
-
 # Display existing messages
 display_messages()
 
 # Handle new user input
-prompt = st.chat_input("Ask me about climate, solar installations, sustainability...")
+prompt = st.chat_input("Enter a change request (e.g., QC-102 needs 4h urgent hoist maintenance at Berth B01)...")
 
 if prompt:
     # Add user message to history
@@ -56,27 +62,26 @@ if prompt:
     # Show thinking indicator while processing
     with st.chat_message("assistant"):
         placeholder = st.empty()
-        placeholder.write("🤔 Thinking...")
+        placeholder.write("🤔 Evaluating schedule conflict & SLA impact...")
 
-        # Call Gemini API
+        # Call Gemini API with System Instructions
         try:
-            model = genai.GenerativeModel('gemini-1.5-flash')
-            response = model.generate_content(
-                f"You are a helpful climate and sustainability expert. Please provide accurate, encouraging information about: {prompt}"
+            model = genai.GenerativeModel(
+                model_name='gemini-1.5-flash',
+                system_instruction=SYSTEM_INSTRUCTION
             )
-
-            # Extract response text
+            
+            response = model.generate_content(prompt)
             answer = response.text
-            friendly_answer = friendly_wrap(answer)
 
         except Exception as e:
-            friendly_answer = f"I'm sorry, I encountered an error: {e}. Please try asking your question again."
+            answer = f"I'm sorry, I encountered an error while processing the request: {e}. Please try again."
 
         # Replace thinking indicator with actual response
-        placeholder.write(friendly_answer)
+        placeholder.write(answer)
 
         # Add assistant response to history
-        st.session_state.messages.append({"role": "assistant", "content": friendly_answer})
+        st.session_state.messages.append({"role": "assistant", "content": answer})
 
     # Refresh the page to show updated chat
     st.rerun()
